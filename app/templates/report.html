@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set words = {"pass": "Good", "warn": "Improve", "fail": "Fix", "unknown": "Not checked"} %}
+{% block title %}{{ report.domain }}: Domain Checkup{% endblock %}
+{% block head %}<script src="/static/report.js" defer></script>{% endblock %}
+{% block content %}
+<section class="result">
+  <h1 class="plate"><span class="strip" aria-hidden="true">www</span><span class="name">{{ report.domain }}</span></h1>
+  <div class="verdict">
+    {% if report.score is none %}
+    <p class="score">No score</p>
+    <p>Too little could be checked to give a fair score.</p>
+    {% else %}
+    <p class="score">{{ report.score }} <span>out of 100</span></p>
+    {% if report.points_checked < 100 %}<p>Some parts could not be checked and do not count in the score.</p>{% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="summary" id="summary" data-domain="{{ report.domain }}">
+  <h2>In short</h2>
+  <p id="summary-text" role="status">Writing a summary. You can already read the results below.</p>
+  <p class="note" id="summary-note" hidden>Written by an AI model from the results below. It can make mistakes.</p>
+</section>
+
+{% if report.fixes %}
+<section>
+  <h2>What to fix, in this order</h2>
+  <ol class="fixes">
+    {% for item in report.fixes %}
+    <li><h3>{{ item.title }}</h3><p>{{ item.detail }}</p><p class="how">{{ item.fix }}</p></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section>
+  <h2>Inspection sheet</h2>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What was found</th></tr></thead>
+    {% for area, items in report.areas.items() %}
+    <tbody>
+      <tr class="area"><th colspan="3" scope="rowgroup">{{ area }}</th></tr>
+      {% for item in items %}
+      <tr>
+        <th scope="row">{{ item.title }}</th>
+        <td><span class="mark {{ item.status }}">{{ words[item.status] }}</span></td>
+        <td>{{ item.detail }}{% if item.status == "unknown" and item.fix %} {{ item.fix }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+</section>
+<p><a class="again" href="/">Check another domain</a></p>
+{% endblock %}

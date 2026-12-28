@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Domain Checkup{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="top"><a href="/">Domain Checkup</a></header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>
+    <p>Domain Checkup only reads public settings, like any mail server or visitor does. It is a quick check, not a full security test.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/form.js" defer></script>{% endblock %}
+{% block content %}
+<section class="intro">
+  <h1>Give your domain its yearly inspection</h1>
+  <p class="lead">Find out if someone can send fake mail in your name, and if visitors reach your website safely.</p>
+  <form action="/report" method="get" id="check">
+    <label for="domain">Your domain</label>
+    <div class="entry">
+      <div class="plate">
+        <span class="strip" aria-hidden="true">www</span>
+        <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+          placeholder="example.com" value="{{ typed }}" required maxlength="253"
+          {% if error %}aria-invalid="true" aria-describedby="problem"{% endif %}>
+      </div>
+      <button type="submit">Check domain</button>
+    </div>
+    <p class="problem" id="problem" role="alert">{{ error }}</p>
+    <p class="wait" id="wait" role="status"></p>
+  </form>
+</section>
+<section class="covers">
+  <h2>What gets inspected</h2>
+  <dl>
+    <div><dt>E-mail</dt><dd>Whether receivers can recognise and stop mail that pretends to be you.</dd></div>
+    <div><dt>Connection</dt><dd>Whether your certificate is valid and visitors always get the safe version of your site.</dd></div>
+    <div><dt>Browser protection</dt><dd>Whether your site uses the safety settings that browsers offer.</dd></div>
+  </dl>
+</section>
+{% endblock %}
