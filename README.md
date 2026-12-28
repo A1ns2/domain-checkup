@@ -16,7 +16,7 @@ It only reads public DNS records and opens the home page like a visitor would. I
 | Connection | HTTPS certificate, redirect to HTTPS | 35 |
 | Browser protection | HSTS, Content-Security-Policy, framing, MIME sniffing, Referrer-Policy | 20 |
 
-Something that cannot be checked, for example because a DNS lookup fails, does not count in the score. DKIM is never scored: a key can have any name, so not finding one proves nothing.
+Something that cannot be checked, for example because a DNS lookup fails, does not count in the score. There is no score if less than half of the points could be checked. DKIM is never scored: a key can have any name, so not finding one proves nothing.
 
 The points are a judgement of what matters most for a small business. There is no official standard behind them.
 
