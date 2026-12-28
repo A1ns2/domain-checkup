@@ -7,7 +7,7 @@ from app.checks.website import check_website
 from app.models import Finding, Report, Status
 from app.network import query
 
-MIN_POINTS_FOR_SCORE = 40
+MIN_POINTS_FOR_SCORE = 50  # at least half of the points, so e-mail alone gives no score
 
 
 def build_report(domain: str, findings: list[Finding]) -> Report:

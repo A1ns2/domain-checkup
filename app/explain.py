@@ -39,7 +39,7 @@ FIRST_STEPS = {
 INSTRUCTIONS = (
     "You explain the results of a domain check to the owner of a small business who has no technical background. "
     "Write plain English and address the reader as you. Fill in three parts of one short sentence each. "
-    "good: what is already set up. problem: the first problem in the list and why it matters. "
+    "good: what is already set up. problem: the most important problem and why it matters. "
     "first_step: the first thing to do. "
     "Use only the results you are given, keep their meaning exactly, and avoid technical terms and abbreviations. "
     "Do not mention scores, numbers or companies, do not include links, and do not name attacks that are not in the results. "
@@ -53,8 +53,11 @@ class ExplanationUnavailable(Exception):
 
 def build_prompt(report: Report) -> str:
     good = "; ".join(f.title for f in report.findings if f.status is Status.PASS)
-    problems = "\n".join(f"{number}. {f.title}: {f.detail}" for number, f in enumerate(report.fixes[:3], 1))
-    return f"Already set up: {good or 'nothing'}\nMost important problems:\n{problems}\nFirst thing to do: {FIRST_STEPS[report.fixes[0].key]}"
+    first = report.fixes[0]  # with more than one problem, the model mixes them up
+    good = good or "none of the checked settings"
+    if any(f.max_points and f.status is Status.UNKNOWN for f in report.findings):
+        good += " (some parts could not be checked, so do not say anything about them)"
+    return f"Already set up: {good}\nMost important problem: {first.title}: {first.detail}\nFirst thing to do: {FIRST_STEPS[first.key]}"
 
 
 def clean_answer(content: str) -> str:

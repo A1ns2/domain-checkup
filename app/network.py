@@ -24,7 +24,12 @@ import httpx
 
 TIMEOUT = 6
 MAX_REDIRECTS = 5
-USER_AGENT = "domain-checkup/1.0"
+# Some sites, such as google.com, only send their full security settings to a
+# browser. The start looks like one, and the end says honestly who is asking.
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 "
+    "domain-checkup/1.0 (+https://github.com/A1ns2/domain-checkup)"
+)
 # DNS over HTTPS. It is encrypted and has no trouble with large records, which
 # some networks block with normal DNS. Public servers also never answer for names
 # inside a private network.
@@ -45,7 +50,11 @@ class BlockedAddress(Exception):
 
 
 class ConnectionFailed(Exception):
-    """The web server could not be reached."""
+    """The web server gave no usable answer."""
+
+
+class NoConnection(ConnectionFailed):
+    """The web server did not even accept a connection."""
 
 
 @dataclass(frozen=True)
@@ -128,7 +137,7 @@ def _connect(addresses: list[str], port: int) -> socket.socket:
             return socket.create_connection((address, port), timeout=TIMEOUT)
         except OSError as caught:
             error = caught
-    raise ConnectionFailed(str(error or "no address"))
+    raise NoConnection(str(error or "no address"))
 
 
 def request(url: str) -> WebResponse:
@@ -160,7 +169,7 @@ def request(url: str) -> WebResponse:
         path = parts.path or "/"
         if parts.query:
             path += f"?{parts.query}"
-        connection.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+        connection.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "text/html", "Accept-Language": "en"})
         response = connection.getresponse()
         headers: dict[str, str] = {}
         for name, value in response.getheaders():
