@@ -6,7 +6,7 @@ import pytest
 from app.checks import website
 from app.checks.website import check_certificate, check_headers, check_website
 from app.models import Status
-from app.network import BlockedAddress, ConnectionFailed, WebResponse
+from app.network import BlockedAddress, ConnectionFailed, NoConnection, WebResponse
 
 GOOD = {
     "strict-transport-security": "max-age=31536000; includeSubDomains",
@@ -70,6 +70,12 @@ def test_two_ways_to_block_framing(headers):
     assert by_key(check_headers(headers))["framing"].status is Status.PASS
 
 
+def test_policy_that_is_only_tested_gets_part_of_the_points():
+    finding = by_key(check_headers({"content-security-policy-report-only": "default-src 'self'"}))["csp"]
+    assert (finding.status, finding.points) == (Status.WARN, 2)
+    assert "testing" in finding.detail
+
+
 def test_unsafe_referrer_policy():
     assert by_key(check_headers({"referrer-policy": "unsafe-url"}))["referrer"].status is Status.WARN
 
@@ -97,6 +103,28 @@ def test_site_without_https(site):
     findings = by_key(check_website("example.com"))
     assert findings["certificate"].status is Status.FAIL
     assert findings["redirect"].status is Status.FAIL
+
+
+@pytest.mark.parametrize(("error", "text"), [
+    (NoConnection("timed out"), "did not accept a connection"), (ConnectionFailed("text from the server"), "no usable answer"),
+])
+def test_a_site_that_does_not_answer_is_not_blamed(site, error, text):
+    site["https"] = site["http"] = error
+    findings = check_website("example.com")
+    assert {f.status for f in findings} == {Status.UNKNOWN}
+    assert text in findings[0].detail and "text from the server" not in findings[0].detail
+
+
+def test_a_server_that_misses_one_request_gets_a_second_try(site, monkeypatch):
+    answers, normal_follow = [NoConnection("timed out")], website.follow
+
+    def follow(url):
+        if url.startswith("https") and answers:
+            raise answers.pop()
+        return normal_follow(url)
+
+    monkeypatch.setattr(website, "follow", follow)
+    assert {f.status for f in check_website("example.com")} == {Status.PASS}
 
 
 @pytest.mark.parametrize("last", [page(status=403), page("http://example.com/")])

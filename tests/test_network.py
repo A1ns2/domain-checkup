@@ -89,6 +89,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Seen-Agent", self.headers["User-Agent"])
         self.end_headers()
 
     def log_message(self, *args):
@@ -122,6 +123,9 @@ def test_reads_status_and_headers_from_a_real_server(local_server):
     assert response.status == 200
     assert response.headers["x-frame-options"] == "DENY"
     assert response.certificate is None
+    # Some sites only send their full settings to a browser
+    assert response.headers["x-seen-agent"].startswith("Mozilla/5.0")
+    assert "domain-checkup" in response.headers["x-seen-agent"]
 
 
 def test_a_self_signed_certificate_is_refused(local_server, tmp_path):

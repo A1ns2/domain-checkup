@@ -15,6 +15,8 @@ def test_score_leaves_out_what_could_not_be_checked():
 
 def test_no_score_when_too_little_was_checked():
     assert build_report("example.com", [finding("a", Status.PASS, 20, 20)]).score is None
+    # E-mail alone is 45 points
+    assert build_report("example.com", [finding("mail", Status.FAIL, 0, 45), finding("site", Status.UNKNOWN, 0, 55)]).score is None
 
 
 def test_most_important_fix_comes_first():

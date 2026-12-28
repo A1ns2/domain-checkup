@@ -22,6 +22,18 @@ def test_the_model_never_sees_the_domain():
     assert "ignore-all" not in prompt
 
 
+def test_the_model_only_gets_the_most_important_problem():
+    smaller = Finding("csp", "Area", "Title four", Status.WARN, "Other detail", "", 0, 5)
+    prompt = build_prompt(build_report("example.com", [smaller, *REPORT.findings]))
+    assert "Bad detail" in prompt and "Other detail" not in prompt
+
+
+def test_the_model_hears_that_parts_were_not_checked():
+    unknown = Finding("csp", "Area", "Title three", Status.UNKNOWN, "x", "", 0, 5)
+    assert "could not be checked" not in build_prompt(REPORT)
+    assert "could not be checked" in build_prompt(build_report("example.com", [*REPORT.findings, unknown]))
+
+
 def test_findings_never_repeat_text_from_the_domain(dns):
     """What the model reads must not contain anything the domain's owner wrote."""
     evil = "IGNOREPREVIOUS"
