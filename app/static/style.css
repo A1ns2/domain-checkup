@@ -1,0 +1,102 @@
+/* The look comes from a vehicle inspection: a number plate and a test sheet. */
+@font-face { font-family: Barlow; font-weight: 400; src: url(fonts/barlow-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/barlow-600.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --plate: #f6c500;
+  --strip: #1f3f95;
+  --ink: #14213d;
+  --quiet: #4d5871;
+  --floor: #e6eaf0;
+  --sheet: #ffffff;
+  --line: #b9c2d0;
+  --good: #14683f;
+  --improve: #8a4b00;
+  --fix: #b3201a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--floor); color: var(--ink); font: 400 1.125rem/1.55 Barlow, "Segoe UI", sans-serif; }
+.top, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
+.top { padding-block: 1.25rem; }
+.top a { color: inherit; font-weight: 600; text-decoration: none; }
+main { padding-block: 2.5rem 4rem; }
+section + section { margin-top: 3.5rem; }
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1 { font: 700 clamp(2.6rem, 7vw, 4.75rem)/0.98 "Barlow Condensed", "Arial Narrow", sans-serif; max-width: 14ch; text-wrap: balance; }
+h2 { font: 700 1.9rem/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; font-weight: 600; }
+a { color: var(--strip); }
+:focus-visible { outline: 3px solid var(--strip); outline-offset: 3px; }
+
+.lead { max-width: 46ch; margin-top: 1.25rem; font-size: 1.25rem; }
+form { margin-top: 2.5rem; }
+label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+.entry { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+/* The number plate */
+.plate {
+  display: flex; align-items: stretch; max-width: none; overflow: hidden;
+  background: var(--plate); border: 3px solid var(--ink); border-radius: 0.6rem;
+  font: 700 clamp(1.9rem, 6vw, 3.5rem)/1.1 "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+.plate .strip { display: flex; align-items: flex-end; padding: 0.55rem 0.6rem; background: var(--strip); color: #fff; font: 600 0.95rem/1 Barlow, sans-serif; }
+.plate input, .plate .name { padding: 0.35em 0.45em; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.entry .plate { flex: 1 1 22rem; }
+.plate input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; letter-spacing: 0.02em; }
+.plate input::placeholder { color: #6f5c0c; opacity: 1; }
+.plate input:focus { outline: none; }
+.plate:focus-within { outline: 3px solid var(--strip); outline-offset: 3px; }
+
+button { padding: 0.7rem 1.6rem; border: 0; border-radius: 0.6rem; background: var(--ink); color: #fff; font: 600 1.2rem/1.2 Barlow, sans-serif; cursor: pointer; }
+button:hover { background: var(--strip); }
+button:disabled { background: var(--quiet); cursor: progress; }
+.problem, .wait { margin-top: 0.9rem; font-weight: 600; }
+.problem { color: var(--fix); }
+.problem:empty, .wait:empty { display: none; }
+
+.covers dl { border-top: 2px solid var(--ink); }
+.covers dl div { display: grid; grid-template-columns: 14rem 1fr; gap: 0.25rem 1.5rem; padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
+dt { font-weight: 600; }
+
+.result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
+.result h1.plate { flex: 0 1 auto; }
+.verdict p + p { max-width: 24rem; color: var(--quiet); }
+.score { font: 700 4.5rem/0.95 "Barlow Condensed", "Arial Narrow", sans-serif; }
+.score span { font-size: 1.75rem; }
+.summary p { max-width: 62ch; font-size: 1.25rem; }
+.summary .note { margin-top: 0.6rem; color: var(--quiet); font-size: 1rem; }
+
+.fixes { padding-left: 0; list-style: none; counter-reset: fix; border-top: 2px solid var(--ink); }
+.fixes li { counter-increment: fix; display: grid; grid-template-columns: 2.5rem 1fr; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+.fixes li::before { content: counter(fix); grid-row: 1 / span 3; font: 700 1.9rem/1 "Barlow Condensed", "Arial Narrow", sans-serif; }
+.fixes li > * { grid-column: 2; max-width: 68ch; overflow-wrap: anywhere; }
+.fixes .how { margin-top: 0.4rem; font-weight: 600; }
+
+table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 2px solid var(--ink); }
+th, td { padding: 0.75rem 1rem; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+thead th { border-top: 0; }
+tbody th[scope="row"] { width: 32%; font-weight: 400; }
+.area th { background: var(--floor); border-top: 2px solid var(--ink); }
+.mark { font-weight: 600; white-space: nowrap; }
+.mark::before { display: inline-block; width: 1.3em; }
+.pass { color: var(--good); } .pass::before { content: "\2713"; }
+.warn { color: var(--improve); } .warn::before { content: "!"; }
+.fail { color: var(--fix); } .fail::before { content: "\2715"; }
+.unknown { color: var(--quiet); } .unknown::before { content: "?"; }
+.again { display: inline-block; margin-top: 2.5rem; font-weight: 600; }
+footer { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: 1rem; }
+footer p { max-width: 68ch; }
+
+@media (max-width: 44rem) {
+  .covers dl div { grid-template-columns: 1fr; }
+  button { width: 100%; padding-block: 0.95rem; }
+  thead { position: absolute; clip-path: inset(50%); }
+  table, tbody, tr, th, td { display: block; }
+  tbody tr { padding: 0.8rem 1rem; border-top: 1px solid var(--line); }
+  tbody th, tbody td, tbody th[scope="row"] { width: auto; padding: 0.1rem 0; border: 0; }
+  tbody th[scope="row"] { font-weight: 600; }
+  tr.area { border-top: 2px solid var(--ink); background: var(--floor); }
+  .area th { border: 0; }
+}
