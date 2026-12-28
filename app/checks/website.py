@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from app.models import Finding, Status
 from app.network import (
-    BlockedAddress, ConnectionFailed, DomainNotFound, LookupFailed, WebResponse, follow, public_addresses,
+    BlockedAddress, ConnectionFailed, DomainNotFound, LookupFailed, NoConnection, WebResponse, follow, public_addresses,
 )
 
 CONNECTION = "Connection"
@@ -73,6 +73,7 @@ def check_redirect(host: str) -> Finding:
 
 def check_headers(headers: dict[str, str]) -> list[Finding]:
     csp = headers.get("content-security-policy", "").lower()
+    csp_test = "content-security-policy-report-only" in headers
     max_age = re.search(r"max-age\s*=\s*\"?(\d+)", headers.get("strict-transport-security", ""), re.IGNORECASE)
     age = int(max_age.group(1)) if max_age else 0
     framing = "frame-ancestors" in csp or headers.get("x-frame-options", "").strip().lower() in ("deny", "sameorigin")
@@ -88,9 +89,10 @@ def check_headers(headers: dict[str, str]) -> list[Finding]:
             "When every part of the site works over HTTPS, send the header Strict-Transport-Security: max-age=31536000",
         ),
         "csp": (
-            bool(csp), False,
+            bool(csp), csp_test,
             "The site sends a content security policy. This check does not judge how strict it is.",
-            "The site does not limit where scripts and other content may come from.",
+            "The site is testing a content security policy, but browsers do not enforce it yet." if csp_test
+            else "The site does not limit where scripts and other content may come from.",
             "Ask your web developer for a Content-Security-Policy. Test it in report-only mode first, because a wrong policy can break the site.",
         ),
         "framing": (
@@ -144,6 +146,13 @@ def _find_host(domain: str) -> str | None:
     return None
 
 
+def _open_secure(host: str) -> list[WebResponse]:
+    try:
+        return follow(f"https://{host}/")
+    except ConnectionFailed:
+        return follow(f"https://{host}/")  # some servers only miss a request now and then
+
+
 def check_website(domain: str) -> list[Finding]:
     try:
         host = _find_host(domain)
@@ -155,20 +164,25 @@ def check_website(domain: str) -> list[Finding]:
         return _unknown("No website was found on this domain.")
 
     try:
-        steps = follow(f"https://{host}/")
+        steps = _open_secure(host)
     except ssl.SSLCertVerificationError as error:
         reason = CERTIFICATE_ERRORS.get(error.verify_code, "Browsers do not trust the certificate, so they show a warning.")
         certificate = _certificate_finding(
             Status.FAIL, reason, "Ask your web host to install a valid certificate. Many hosts offer one for free."
         )
         return [certificate, check_redirect(host), *_unknown_headers("Not checked, because the certificate is not valid.")]
-    except ConnectionFailed:
+    except ConnectionFailed as error:
+        redirect = check_redirect(host)
+        if redirect.status is Status.UNKNOWN:
+            # Nothing answered, so this says nothing about the settings of the site
+            reason = "The server did not accept a connection" if isinstance(error, NoConnection) else "The server gave no usable answer"
+            return _unknown(f"{reason}. The site may be down, or something may block this check.")
         certificate = _certificate_finding(
             Status.FAIL,
-            "The website could not be opened over HTTPS.",
+            "The website opens without HTTPS, but not with HTTPS.",
             "Ask your web host to switch on HTTPS. If the site works in your browser, it may block automated checks.",
         )
-        return [certificate, check_redirect(host), *_unknown_headers("Not checked, because the site did not open over HTTPS.")]
+        return [certificate, redirect, *_unknown_headers("Not checked, because the site did not open over HTTPS.")]
     except (BlockedAddress, LookupFailed, DomainNotFound):
         return _unknown("The site redirects to an address that could not be checked.")
 

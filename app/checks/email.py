@@ -127,7 +127,7 @@ def check_dmarc(domain: str) -> Finding:
     if not records:
         return finding(
             Status.FAIL,
-            "There is no DMARC record, so receivers decide for themselves what to do with fake mail in your name.",
+            "There is no DMARC record, so nothing asks receivers to stop fake mail in your name.",
             f"Add a TXT record named _dmarc.{domain} with v=DMARC1; p=none; rua=mailto: followed by your own address. "
             "Read the reports for a few weeks, then change p=none to p=quarantine and later to p=reject.",
         )
