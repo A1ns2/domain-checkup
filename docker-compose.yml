@@ -1,0 +1,13 @@
+# Domain Checkup on http://localhost:8000, only reachable from this computer.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen3.5:9b
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

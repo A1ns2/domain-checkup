@@ -1,0 +1,18 @@
+# Development server on http://localhost:8000, only reachable from this computer.
+# It restarts by itself when a file in this folder changes.
+services:
+  web:
+    image: python:3.13-slim
+    restart: unless-stopped
+    working_dir: /src
+    command: sh -c "pip install --no-cache-dir -r requirements-dev.txt && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434
+      PYTHONDONTWRITEBYTECODE: "1"
+      WATCHFILES_FORCE_POLLING: "true" # Windows does not report file changes to containers
+    volumes:
+      - .:/src:ro # the container can read this folder but not change it
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
